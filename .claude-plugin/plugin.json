@@ -1,0 +1,6 @@
+{
+  "name": "getsnack-ds",
+  "version": "0.2.0",
+  "description": "Design System GetSnack: regras para implementar telas do app_repositor e validadores de classes, estilo e responsividade.",
+  "author": { "name": "GetSnack" }
+}

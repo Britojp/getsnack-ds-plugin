@@ -1,0 +1,12 @@
+{
+  "name": "getsnack",
+  "description": "Plugins internos do GetSnack.",
+  "owner": { "name": "GetSnack" },
+  "plugins": [
+    {
+      "name": "getsnack-ds",
+      "source": "./",
+      "description": "Design System GetSnack: regras + validadores de classes, estilo e responsividade."
+    }
+  ]
+}

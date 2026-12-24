@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guia do plugin getsnack-ds</title>
+<meta name="claude:search" content="Guia prático do plugin getsnack-ds, que aplica o Design System GetSnack na criação de telas. Mostra uma tela antes e depois com as mensagens do validador, a preparação do projeto, as etapas do pedido à entrega, um montador de pedidos para copiar, comandos, erros comuns e a ordem de migração do app. Verde e branco, em Montserrat.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#121614);--sub:light-dark(#f4faf7,#19201c);--ink:light-dark(#161a17,#eef2ef);--muted:light-dark(#505d57,#a9b5af);
+--line:light-dark(#d5dbd6,#34403a);--green:light-dark(#1d7153,#8fcfb2);--band:light-dark(#1d7153,#12493a);--red:light-dark(#c0392b,#ff9385);--redbg:light-dark(#fcefed,#3a1f1b);--code:#24272a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 Montserrat,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(40px,5vw,72px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+.alt{background:var(--sub)}
+h1,h2,h3{line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,50px);font-weight:700;line-height:1.06}
+h2{font-size:clamp(26px,3vw,36px);font-weight:700;margin-bottom:12px}
+h3{font-size:18px;font-weight:600}
+p{margin:0 0 12px;max-width:68ch}.lead{color:var(--muted);margin-bottom:28px}
+a{color:var(--green)}
+code{font:500 .88em 'JetBrains Mono',ui-monospace,monospace;overflow-wrap:anywhere}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.scroll{overflow-x:auto}
+nav{position:static;background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+nav .scroll{display:flex;gap:26px;padding:0 max(5vw,16px)}nav a{flex:none;padding:12px 0;font-size:14px;font-weight:600;color:var(--ink);text-decoration:none}nav a:hover{color:var(--green)}
+@media(min-width:900px){nav{position:sticky;top:0}}
+
+/* abertura */
+.hero{background:var(--band);color:#fff}
+.hero .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,4vw,60px);align-items:center}
+.hero p{font-size:17px;margin:18px 0 0;color:#e4f1ea}
+.hero :focus-visible{outline-color:#fff}
+.sw{display:inline-flex;margin-top:26px;border:1px solid #ffffff80;border-radius:10px;overflow:hidden}
+.sw button{border:0;background:none;color:#fff;padding:0 18px;height:46px;font-size:14px;font-weight:600;cursor:pointer}
+.sw button[aria-pressed=true]{background:#fff;color:#1d7153}
+.demo{color:#161a17;color-scheme:light}
+.tela{background:#f5f7f6;border-radius:14px;padding:20px;height:310px;overflow:hidden;font-size:13px}
+.tela [hidden]{display:none!important}
+.tela .tb{width:100%;border-collapse:collapse;background:#fff}
+.tela td,.tela th{padding:0 12px;height:46px;text-align:left;border-bottom:1px solid #e6ebe8;font-weight:500}
+.tela .n{text-align:right}
+.ok h4{font-size:20px;font-weight:600;margin:0 0 14px}.ok th{background:#393a3c;color:#fff;font-weight:600;font-size:12px;height:40px}
+.ok .wrap{border:1px solid #e6ebe8;border-radius:10px;overflow:hidden}
+.ok .flt{display:flex;gap:8px;margin-bottom:12px}.ok .flt span{height:42px;border:1px solid #d5dbd6;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 12px;flex:1}
+.selo{background:#e4f1ea;color:#1d7153;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;white-space:nowrap}.selo.b{background:#fcefed;color:#c0392b}
+.ok svg,.arrow{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.no h4{font-size:30px;font-weight:700;color:#0a0a0a;margin:0 0 10px;letter-spacing:-.3px;display:inline-block}
+.no .flt{margin-bottom:12px}.no .tb{border-radius:20px;overflow:hidden}
+.no .fake{display:inline-block;border:1px solid #767676;border-radius:3px;background:#efefef;padding:3px 8px;font:13px Arial,sans-serif}
+.no .bt{display:inline-block;background:#d80404;color:#fff;padding:4px 10px;border-radius:6px;font-size:12px}
+.no .hit{outline:3px solid #c0392b;outline-offset:3px}
+.msgs{margin-top:10px;background:#fff;border-radius:14px;padding:6px;min-height:236px}
+.msgs button{display:grid;grid-template-columns:150px 1fr;gap:12px;width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.4;cursor:pointer;color:#161a17}
+.msgs button:hover,.msgs button[aria-pressed=true]{background:#fcefed}.msgs code{color:#c0392b;font-size:12px}
+.msgs ul{margin:0;padding:12px 14px 12px 32px;font-size:14px;line-height:1.65}
+.cap{font-size:13px!important;margin-top:10px!important}
+
+/* blocos */
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 48px}
+.cmd{position:relative;background:var(--code);color:#eef2ef;border-radius:10px;margin:12px 0 0}
+.cmd pre{margin:0;padding:14px 96px 14px 16px;white-space:pre-wrap;overflow-wrap:anywhere;font:400 13px/1.65 'JetBrains Mono',ui-monospace,monospace}
+.cp{position:absolute;top:6px;right:6px;height:36px;padding:0 12px;border-radius:8px;border:1px solid #ffffff40;background:#393a3c;color:#fff;font-size:13px;font-weight:600;cursor:pointer}
+.cp::after{content:"";position:absolute;inset:-5px}
+.warn{background:var(--redbg);border-radius:14px;padding:20px 22px;margin-bottom:32px}.warn p:last-child{margin:0}.warn h3{margin-bottom:6px}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr) minmax(0,4fr);gap:8px 32px;padding:22px 0;border-top:1px solid var(--line)}
+.steps p{margin:0;font-size:15px}.steps small{display:block;font-size:13px;color:var(--muted);font-weight:600;margin-bottom:3px}
+.steps .who{color:var(--green);font-size:14px;font-weight:600;margin-top:4px}
+.mk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
+fieldset{border:0;padding:0;margin:0 0 18px}legend,label.f{font-size:14px;font-weight:600;padding:0;margin-bottom:6px;display:block}
+.pills{display:flex;flex-wrap:wrap;gap:8px}.pills label{position:relative;cursor:pointer}
+.pills input{position:absolute;opacity:0;inset:0}.pills span{display:flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;font-size:14px;background:var(--bg)}
+.pills input:checked+span{border-color:var(--green);color:var(--green);font-weight:600}.pills input:focus-visible+span{outline:2px solid var(--green);outline-offset:2px}
+.mk input[type=text],.mk textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);font-size:16px;margin-bottom:16px;display:block}
+.mk textarea{resize:vertical;field-sizing:content}.mk input:focus,.mk textarea:focus{outline:0;border-color:var(--green)}
+.out{align-self:start;margin:0}.out pre{white-space:pre-wrap;overflow-wrap:anywhere;padding-top:54px;padding-right:16px;min-height:420px}
+@media(min-width:900px){.out{position:sticky;top:72px}}
+table.t{width:100%;border-collapse:collapse;font-size:15px}.t th{text-align:left;font-size:13px;color:var(--muted);font-weight:600}.t th,.t td{padding:13px 20px 13px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.big{font-size:clamp(48px,8vw,88px);font-weight:700;line-height:1;color:var(--green);letter-spacing:-.03em}
+.bars{display:grid;gap:9px;margin-top:16px}.bars div{display:grid;grid-template-columns:120px 1fr 40px;gap:12px;align-items:center;font-size:14px}.bars i{display:block;height:18px;background:var(--green);border-radius:4px}.bars b{font-weight:600;text-align:right}
+.ord{padding-left:22px;margin:0}.ord li{padding:0 0 18px 6px}.ord li::marker{font-weight:700;color:var(--green)}.ord p{margin:4px 0 0;font-size:15px}
+.lim{margin:0;padding-left:20px;columns:2;column-gap:48px}.lim li{break-inside:avoid;margin-bottom:14px}
+.done{background:var(--band);color:#fff}.done ul{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 40px}
+.done label{display:flex;gap:12px;align-items:center;min-height:46px;cursor:pointer;line-height:1.4}.done input{width:20px;height:20px;flex:none;accent-color:#57b735}
+@media(max-width:860px){.hero .in,.cols,.mk,.done ul{grid-template-columns:minmax(0,1fr)}.steps li{grid-template-columns:minmax(0,1fr)}.lim{columns:1}.out pre{min-height:0}}
+@media(max-width:600px){.tela{padding:14px}.tela td,.tela th{padding:0 8px}.msgs button{grid-template-columns:minmax(0,1fr);gap:0}.t thead{display:none}.t tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.t td{display:block;border:0;padding:3px 0}.bars div{grid-template-columns:96px 1fr 36px}}
+</style>
+</head>
+<body>
+
+<header class="band hero"><div class="in">
+  <div>
+    <h1>Crie telas do GetSnack já no padrão visual</h1>
+    <p>O plugin getsnack-ds entrega ao Claude as regras e os componentes do Design System, confere cada trecho que ele escreve e testa a tela em 1440 e 390 px.</p>
+    <p>Você cuida do que a tela precisa resolver. Cor, fonte, tamanho e componente deixam de ser assunto do seu pedido.</p>
+    <div class="sw" role="group" aria-label="Versão da tela"><button id="v-no" aria-pressed="true">Sem o plugin</button><button id="v-ok" aria-pressed="false">Com o plugin</button></div>
+  </div>
+  <div class="demo">
+    <div class="tela">
+      <div class="no" id="t-no">
+        <h4 data-h="fonte cor">Estoque</h4>
+        <div class="flt"><span class="fake" data-h="select">Loja Centro ▾</span></div>
+        <table class="tb" data-h="raio"><tr><td>Barra de cereal<br><span data-h="bola">Loja Centro · 12 itens</span></td><td class="n"><span class="bt" data-h="dialogo">Excluir</span></td></tr><tr><td>Água com gás<br>Loja Centro · 3 itens</td><td class="n"><span class="bt">Excluir</span></td></tr></table>
+      </div>
+      <div class="ok" id="t-ok" hidden>
+        <h4>Estoque</h4>
+        <div class="flt"><span>Buscar produto</span><span>Loja Centro <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></div>
+        <div class="wrap"><table class="tb"><tr><th>Produto</th><th>Situação</th><th class="n">Qtd.</th><th class="n">Ações</th></tr>
+        <tr><td>Barra de cereal</td><td><span class="selo">Em dia</span></td><td class="n">12</td><td class="n"><svg viewBox="0 0 24 24" role="img" aria-label="Ver"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></td></tr>
+        <tr><td>Água com gás</td><td><span class="selo b">Baixo</span></td><td class="n">3</td><td class="n"><svg viewBox="0 0 24 24" role="img" aria-label="Ver"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></td></tr></table></div>
+      </div>
+    </div>
+    <div class="msgs" id="msgs" aria-live="polite"></div>
+    <p class="cap">Tela de exemplo. As mensagens são do validador do plugin. Toque em uma para ver onde ela aparece.</p>
+  </div>
+</div></header>
+
+<nav aria-label="Seções"><div class="scroll"><a href="#preparar">Preparar</a><a href="#etapas">Etapas</a><a href="#pedir">Montar o pedido</a><a href="#comandos">Comandos</a><a href="#erros">Erros comuns</a><a href="#migrar">Migrar o app</a><a href="#limites">Limites</a></div></nav>
+
+<main>
+<section class="band" id="preparar"><div class="in">
+  <h2>Prepare o projeto uma vez</h2>
+  <p class="lead">São quatro passos. Rode os comandos dos passos 3 e 4 na pasta <code>app_repositor</code>. Depois disso, o plugin trabalha sozinho em toda conversa dentro do projeto.</p>
+  <div class="warn"><h3>O passo 3 ainda falta no app_repositor</h3><p>O app não importa os tokens do Design System. Sem isso, <code>var(--primary)</code> não vale nada e a tela nova sai sem cor. O validador acusa esse caso como <code>token-nao-importado</code>.</p></div>
+  <div class="cols" id="prep"></div>
+</div></section>
+
+<section class="band alt" id="etapas"><div class="in">
+  <h2>O que acontece do pedido à entrega</h2>
+  <p class="lead">O plugin age em seis momentos. Em cada um há algo que você pode fazer para o resultado sair melhor.</p>
+  <ol class="steps" id="steps"></ol>
+</div></section>
+
+<section class="band" id="pedir"><div class="in">
+  <h2>Monte um pedido que funciona de primeira</h2>
+  <p class="lead">O Design System resolve a aparência. O que o Claude não adivinha é para que a tela serve, de onde vêm os dados e o que não pode mudar. Preencha isso e copie o pedido.</p>
+  <div class="mk">
+    <form id="form">
+      <fieldset><legend>O que você vai fazer</legend><div class="pills">
+        <label><input type="radio" name="tipo" id="tp-refazer" value="refazer" checked><span>Refazer tela</span></label>
+        <label><input type="radio" name="tipo" id="tp-nova" value="nova"><span>Tela nova</span></label>
+        <label><input type="radio" name="tipo" id="tp-comp" value="comp"><span>Alinhar componente</span></label>
+        <label><input type="radio" name="tipo" id="tp-rev" value="rev"><span>Só revisar</span></label></div></fieldset>
+      <label class="f" for="onde" id="l-onde">Tela e rota</label><input type="text" id="onde" value="Histórico de furtos, /history/thefts">
+      <div id="g-det">
+      <label class="f" for="serve">O que a pessoa precisa decidir nela</label><textarea id="serve" rows="2">O gestor identifica quais gôndolas têm mais furto no período e abre o detalhe.</textarea>
+      <label class="f" for="dados">De onde vêm os dados</label><textarea id="dados" rows="2">Os mesmos services e consultas que a tela já usa hoje.</textarea>
+      <label class="f" for="acoes">Ações e estados</label><textarea id="acoes" rows="2">Filtrar por período e gôndola, abrir o detalhe. Prever lista vazia, carregando e erro.</textarea>
+      </div>
+      <label class="f" for="ref">Print ou link do Figma (opcional)</label><input type="text" id="ref" placeholder="Cole o link do quadro, ou escreva: print anexado">
+      <label class="f" for="fixo">O que não pode mudar</label><textarea id="fixo" rows="2">Campos, números, permissões e regras de negócio.</textarea>
+    </form>
+    <div class="cmd out"><button class="cp" type="button">Copiar</button><pre id="prompt" tabindex="0"></pre></div>
+  </div>
+  <div class="cols" style="margin-top:44px">
+    <div><h3>Deixe de fora do pedido</h3><p>Cores, tamanhos de fonte, espaçamentos e "deixa bonito". Isso já está na skill, e um número seu no pedido pode contrariar o Design System.</p></div>
+    <div><h3>Peça o plano antes do código</h3><p>A lista de componentes leva segundos para ler. Corrigir ali que a tabela é o <code>DataTable</code> custa uma frase. Depois da tela pronta, custa refazer.</p></div>
+    <div><h3>Uma tela por conversa</h3><p>A conversa curta mantém as regras à vista do Claude e deixa a revisão do diff simples.</p></div>
+    <div><h3>Diga o que a imagem representa</h3><p>"É a tela que quero" define estrutura e conteúdo. "É a tela atual" define os campos que não podem sumir. Ao refazer, mande as duas.</p></div>
+  </div>
+  <div style="margin-top:52px"><h3 style="font-size:22px">Mostre a tela que você quer</h3><p style="margin:8px 0 24px">Com uma referência, o Claude deixa de imaginar a estrutura. Ele lista cada bloco da imagem com o componente que vai usar e, no final, compara a tela pronta com ela.</p>
+  <div class="cols">
+    <div><h3>Link do Figma</h3><p>No Figma, clique com o botão direito no quadro da tela e copie o link da seleção. Ele precisa ter <code>node-id</code>: o link do arquivo inteiro não diz qual é a tela. O seu Claude precisa ter um conector do Figma com acesso ao arquivo.</p></div>
+    <div><h3>Print</h3><p>Cole ou arraste a imagem na conversa, junto com o pedido. Prefira a tela inteira e, se houver, a versão de celular também. Funciona sem conector, mas as medidas vêm do Design System, não da imagem.</p></div>
+    <div><h3>Se a referência contrariar o padrão</h3><p>Vale o Design System para cor, fonte, cantos e componentes. O Claude lista as diferenças, e você decide com a designer.</p></div>
+    <div><h3>Se faltar o celular</h3><p>O Claude monta a versão de 390 px pelas regras do Design System e avisa que a decisão foi dele.</p></div>
+  </div></div>
+</div></section>
+
+<section class="band alt" id="comandos"><div class="in">
+  <h2>Qual validação usar em cada momento</h2>
+  <p class="lead">Dentro do Claude, <code>/validar-ds</code> cobre quase tudo: roda os validadores, corrige os erros e explica os avisos que ficarem. Se o comando não aparecer, digite <code>/getsnack-ds:validar-ds</code>. Os outros rodam no terminal, na pasta <code>app_repositor</code>.</p>
+  <div class="cols" id="cmds"></div>
+</div></section>
+
+<section class="band" id="erros"><div class="in">
+  <h2>Como resolver o que o validador aponta</h2>
+  <p class="lead">Um erro bloqueia a entrega. Um aviso pode ficar, desde que tenha um motivo.</p>
+  <table class="t"><thead><tr><th>Mensagem</th><th>O que houve</th><th>Como resolver</th></tr></thead><tbody id="errs"></tbody></table>
+</div></section>
+
+<section class="band alt" id="migrar"><div class="in">
+  <h2>Onde o plugin rende mais no app hoje</h2>
+  <p class="lead">O validador leu todo o <code>src</code> do app_repositor em 24 de dezembro de 2026, na branch das telas para desktop.</p>
+  <div class="cols">
+    <div><div class="big">2.867</div><p style="margin-top:10px">erros em 110 arquivos. Destes, 2.298 são cor fora do Design System: 80% do total. A causa é a paleta antiga, repetida à mão em cada tela.</p>
+      <h3 style="margin-top:28px">Erros por área</h3><div class="bars" id="bars"></div></div>
+    <div><h3 style="margin-bottom:16px">Ordem que dá mais resultado por esforço</h3>
+      <ol class="ord">
+        <li><h3>Importar os tokens</h3><p>Feito em 24 de dezembro, na branch das telas para desktop. Quando a branch entrar na main, vale para todos.</p></li>
+        <li><h3>Aprovar a troca de cores com a designer</h3><p>Cinco cores antigas somam 895 usos: <code>#0A0A0A</code>, <code>#EBEBEB</code>, <code>#F4F4F6</code>, <code>#AAAAAA</code> e <code>#0D6B4F</code>. O mesmo verde em versão transparente aparece mais 185 vezes. Com o token de destino de cada uma aprovado, a troca vira trabalho mecânico.</p></li>
+        <li><h3>Criar o seletor em React</h3><p>Ele não existe no app, e por isso há 8 <code>&lt;select&gt;</code> nativos. Um componente resolve todos.</p></li>
+        <li><h3>Alinhar os componentes compartilhados</h3><p>Cada correção chega a todas as telas que o importam: <code>Desk</code> está em 30 arquivos, <code>EmptyState</code> em 19, <code>Button</code> em 17 e <code>Badge</code> em 13.</p></li>
+        <li><h3>Migrar tela por tela</h3><p>Uma tela por PR. No fim de cada uma, grave a linha de base para o ganho não se perder.</p></li>
+      </ol></div>
+  </div>
+</div></section>
+
+<section class="band" id="limites"><div class="in">
+  <h2>O que ainda depende de você</h2>
+  <p class="lead">Passar no validador não quer dizer que a tela está boa. Ele não enxerga estes pontos.</p>
+  <ul class="lim">
+    <li><b>Conteúdo.</b> Campo que sumiu, número trocado ou informação demais só aparecem na sua comparação com a tela atual.</li>
+    <li><b>Gráficos.</b> O tooltip só no hover precisa ser testado com o mouse.</li>
+    <li><b>Modais e menus fechados.</b> A validação da tela vê só o que está aberto ao carregar. Abra o modal e rode o script no navegador.</li>
+    <li><b>Código escrito pelo terminal.</b> A conferência automática age quando o Claude usa as ferramentas de edição. Por isso, rode <code>/validar-ds</code> no final.</li>
+    <li><b>Projeto fora da pasta GetSnack.</b> A conferência automática procura o Design System nas pastas acima do arquivo. Em uma cópia do app em outro lugar, ela fica calada.</li>
+    <li><b>Componente que não existe.</b> A skill manda parar e perguntar. A decisão é sua e da designer.</li>
+    <li><b>Campos no celular.</b> O guia da designer diz 14 px em um ponto e 16 px em outro. O plugin aceita a partir de 14 px. Vale confirmar com ela.</li>
+    <li><b>Mudança no Design System.</b> Dê <code>git pull</code> no <code>getsnack</code>: os validadores acompanham. O catálogo de componentes e a cópia dos tokens no app precisam ser atualizados.</li>
+  </ul>
+</div></section>
+</main>
+
+<footer class="band done"><div class="in"><h2>Antes de abrir o PR</h2><ul id="chk"></ul></div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cmd=(s,copy=true)=>`<div class="cmd">${copy?'<button class="cp" type="button">Copiar</button>':''}<pre tabindex="0">${esc(s)}</pre></div>`;
+
+// abertura
+const M=[['cor','cor-fora-do-ds','#0A0A0A não é cor do DS. Use um token.'],['fonte','fonte-fora-da-escala','Fonte 30px fora da escala do DS.'],['select','select-nativo','<select> nativo é proibido: use o Seletor do sistema.'],['bola','bolinha-separadora','Não separe informações com "·".'],['raio','raio-fora-da-escala','Raio 20px fora do DS. Tabela usa 10.'],['dialogo','dialogo-nativo','confirm() nativo: use o modal de confirmação do DS.']];
+const G=['Título de 20 px, na cor do token','Busca e seletor do sistema no lugar do select nativo','Cabeçalho escuro e números à direita','Situação em selo e quantidade em coluna própria','Ação só com ícone, com nome para leitor de tela','Exclusão no detalhe, com modal de confirmação'];
+const show=ok=>{$('t-no').hidden=ok;$('t-ok').hidden=!ok;$('v-ok').setAttribute('aria-pressed',ok);$('v-no').setAttribute('aria-pressed',!ok);
+ document.querySelectorAll('.hit').forEach(e=>e.classList.remove('hit'));
+ $('msgs').innerHTML=ok?`<ul>${G.map(x=>`<li>${x}</li>`).join('')}</ul>`:M.map(m=>`<button data-k="${m[0]}" aria-pressed="false"><code>${m[1]}</code><span>${esc(m[2])}</span></button>`).join('')};
+$('v-no').onclick=()=>show(false);$('v-ok').onclick=()=>show(true);
+$('msgs').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#msgs button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ document.querySelectorAll('#t-no [data-h]').forEach(x=>x.classList.toggle('hit',x.dataset.h.split(' ').includes(b.dataset.k)))};
+show(false);
+
+// preparação
+$('prep').innerHTML=[
+['1. Deixe as pastas lado a lado','O plugin lê as regras direto do repositório da designer, então ele precisa estar por perto.','GetSnack/\n  app_repositor/\n  getsnack/\n  getsnack-ds-plugin/'],
+['2. Instale o plugin','Rode no terminal, dentro da pasta GetSnack. Depois abra uma conversa nova.','claude plugin marketplace add ./getsnack-ds-plugin\nclaude plugin install getsnack-ds@getsnack'],
+['3. Leve os tokens para o app','Já está feito na branch das telas para desktop: se src/theme/tokens.css existir, pule este passo. Em outra branch, copie o arquivo e importe em src/index.css, logo depois do Tailwind. Repita só a cópia quando a designer mudar os tokens.','cp ../getsnack/css/tokens.css src/theme/tokens.css','@import "./theme/tokens.css";'],
+['4. Prepare o teste de tela','O Playwright abre a página nos dois tamanhos. Quase todo o app fica atrás do login: entre uma vez na janela que abrir, feche, e a sessão fica salva. O auth.json contém seu acesso, então nunca faça commit dele.','npm i -D playwright\necho "auth.json" >> .gitignore\nnpx playwright codegen --channel=chrome --save-storage=auth.json http://localhost:5173']
+].map(([h,p,...c],i)=>`<div><h3>${h}</h3><p style="margin-top:6px">${esc(p)}</p>${c.map(x=>cmd(x,i>0)).join('')}</div>`).join('');
+
+// etapas
+$('steps').innerHTML=[
+['Você pede a tela','Você','O pedido cita tela, componente, tabela, modal ou layout do GetSnack, e a skill design-system entra sozinha na conversa.','Escreva "seguindo o design system" para não depender do acaso. Diga o objetivo da tela e o que não muda.'],
+['Escolhe os componentes','Skill','O Claude consulta duas listas: o mapa que liga cada componente do Design System ao React que já existe no app, e o catálogo com os 41 componentes, seus estados, o que usar e o que evitar.','Mande um print ou o link do Figma, peça a lista de componentes antes do código e confira se ele vai reaproveitar o que já existe.'],
+['Escreve a tela','Claude','Monta com os componentes do app, os tokens e as medidas do Design System, já prevendo o celular.','Se ele parar para perguntar sobre um componente que falta, é a regra funcionando. Decida com a designer.'],
+['Confere cada trecho','Automático','A cada arquivo gravado, o validador lê só as linhas novas e devolve os erros ao Claude, que corrige antes de seguir. O código antigo ao redor não é cobrado.','Nada a fazer. Se o mesmo erro voltar várias vezes, falta um componente ou um token no app.'],
+['Valida o conjunto','/validar-ds','Revê as linhas novas, compara com a linha de base e abre a tela em 1440 e 390 px para achar rolagem lateral, texto cortado, contraste baixo, campo pequeno e cor fora da paleta. Se cair no login ou no 404, ele reprova em vez de validar a página errada.','Deixe o npm run dev rodando e passe o endereço da tela. Sem o endereço, o teste visual pode não acontecer.'],
+['Revisa como a designer','Você e o Claude','O Claude responde às perguntas da revisão manual e entrega três listas: o que corrigiu, os avisos que ficaram e o que não conseguiu validar.','Leia primeiro o que não foi validado. É ali que sobra problema.']
+].map(([h,w,a,b],i)=>`<li><div><h3>${i+1}. ${h}</h3><div class="who">${w}</div></div><p>${a}</p><p><small>Para render mais</small>${b}</p></li>`).join('');
+
+// montador
+const val=i=>$(i).value.trim();
+const EX={refazer:'Histórico de furtos, /history/thefts',nova:'Ranking de perdas, /reports/losses',comp:'src/components/ui/Button.tsx',rev:'Histórico de furtos, /history/thefts'};
+const build=()=>{const t=document.querySelector('[name=tipo]:checked').value;if(Object.values(EX).includes(val('onde')))$('onde').value=EX[t];const o=val('onde'),rota=(o.match(/(^|\s)(\/[\w/:-]+)/)||[])[2],url='http://localhost:5173'+(rota||'/rota-da-tela');
+ $('g-det').hidden=t==='comp'||t==='rev';
+ $('l-onde').textContent=t==='comp'?'Componente':t==='rev'?'Tela ou arquivos':'Tela e rota';
+ const ln=(k,v)=>v?`${k}: ${v}\n`:'';
+ const det=ln('Objetivo',val('serve'))+ln('Dados',val('dados'))+ln('Ações e estados',val('acoes'))+ln('Não pode mudar',val('fixo'));
+ const plano='Antes de codar, consulte react.md e componentes.md da skill e me mostre:\n1. os componentes que vai usar, com o arquivo de cada um;\n2. o que falta no app para seguir o padrão;\n3. como a tela fica em 390 px.\nEspere meu ok. Se faltar um componente, pergunte em vez de inventar.';
+ const rf=val('ref'),fig=/figma\.com/i.test(rf);
+ const vis=rf?`Referência visual: ${rf}\n${t==='rev'?'Compare a tela com a referência, bloco por bloco.':'Consulte a referência antes de tudo e liste cada bloco dela com o componente que vai usar. Ela define a estrutura; cor, fonte e medidas vêm do design system. Liste o que divergir.'}${fig?' Se não conseguir abrir o Figma, pare e me peça um print.':''}\n\n`:'';
+ const fim=`${rf&&t!=='rev'?'Compare a tela pronta com a referência, bloco por bloco. ':''}No final, rode /validar-ds ${url} e mostre o que corrigiu, os avisos que ficaram com o motivo e o que não deu para validar.`;
+ $('prompt').textContent=
+ t==='nova'?`Crie uma tela nova no app_repositor seguindo o design system GetSnack.\n\nTela: ${o}\n${det}\n${vis}${plano}\n\n${fim}`:
+ t==='refazer'?`Refaça esta tela do app_repositor seguindo o design system GetSnack. Mude a aparência, não o conteúdo.\n\nTela: ${o}\n${det}\n${vis}Primeiro liste todos os campos, números e ações da tela atual. Essa lista é a conferência do final.\n\n${plano}\n\nTroque as cores antigas por tokens só nesta tela.\n\n${fim} Confira também a lista de campos, um por um.`:
+ t==='comp'?`Alinhe este componente do app_repositor ao design system GetSnack.\n\nComponente: ${o}\n${ln('Não pode mudar',val('fixo'))}\n${vis}Corrija o próprio componente, sem criar uma versão paralela e sem mudar as props.\nAntes de codar, liste as telas que o importam e as diferenças para o catálogo do DS. Espere meu ok.\n\nNo final, rode /validar-ds nesse arquivo e abra duas telas que o usam, em 1440 e 390 px, para conferir se nada quebrou.`:
+ `Revise pelo design system GetSnack, sem alterar nenhum arquivo.\n\nO que revisar: ${o}\n${ln('Não pode mudar',val('fixo'))}\n${vis}Rode os validadores do plugin getsnack-ds no código e na tela, em 1440 e 390 px. Depois faça a revisão manual da skill.\n\nEntregue uma lista do mais grave ao mais leve, com arquivo, linha, a regra e a correção sugerida.`};
+$('form').addEventListener('input',build);$('form').addEventListener('submit',e=>e.preventDefault());build();
+
+// comandos
+$('cmds').innerHTML=[
+['Terminei uma tela','No Claude, com o app rodando. Valida o código e a tela aberta.','/validar-ds http://localhost:5173/history/thefts'],
+['Vou abrir o PR','Cobra só as linhas novas da sua branch em relação à main.','node ../getsnack-ds-plugin/scripts/lint.mjs --changed --base main'],
+['Quero ver uma área inteira','Mostra tudo, inclusive o que já existia. Bom para planejar uma migração.','node ../getsnack-ds-plugin/scripts/lint.mjs src/features/history'],
+['Mexi em código antigo','Falha só se algum arquivo passar a ter mais erros do que antes.','node ../getsnack-ds-plugin/scripts/lint.mjs src --baseline .ds-baseline.json'],
+['Migrei uma tela e quero travar o ganho','Grava os números atuais como o novo limite. Rode só depois de melhorar, nunca para esconder erro novo.','node ../getsnack-ds-plugin/scripts/lint.mjs src --baseline .ds-baseline.json --update-baseline'],
+['Quero testar uma tela com login','Usa a sessão salva na preparação.','node ../getsnack-ds-plugin/scripts/responsivo.mjs http://localhost:5173/history/thefts --storage auth.json'],
+['Quero testar um modal aberto','Copia o teste para a área de transferência do Mac. Abra o modal, cole no console do navegador e repita com a janela em 390 px.','node ../getsnack-ds-plugin/scripts/responsivo.mjs --script | pbcopy'],
+['O catálogo da designer mudou','Atualiza a lista de componentes que o Claude consulta. Depois aumente a versão no plugin.json e atualize a instalação.','node ../getsnack-ds-plugin/scripts/gerar-referencia.mjs\nclaude plugin update getsnack-ds@getsnack']
+].map(([h,p,c])=>`<div><h3>${h}</h3><p style="margin-top:6px">${p}</p>${cmd(c)}</div>`).join('');
+
+// erros
+$('errs').innerHTML=[
+['token-nao-importado','O token é do Design System, mas o app não o conhece.','Faça o passo 3 da preparação.'],
+['classe-sem-css','A classe é do Design System, mas o CSS dela não está no app.','Use o componente React equivalente. Se não houver, traga o CSS junto.'],
+['token-inexistente','O nome do token não existe nem no Design System nem no app.','Confira o nome em css/tokens.css.'],
+['cor-antiga','Classe ou variável da paleta antiga do app, como bg-primary.','Troque pelo token do Design System, como bg-(--primary).'],
+['icone-sem-nome','Botão só com ícone, sem nome para leitor de tela.','Adicione title e aria-label com a ação.'],
+['pagina-redirecionada','O app abriu outra tela, em geral o login. A tela pedida não foi testada.','Use --storage auth.json, como no passo 4 da preparação.'],
+['pagina-nao-encontrada','A rota não existe e o app mostrou o 404.','Confira o endereço.'],
+['conteudo-cortado','Texto passa da borda e fica escondido.','Deixe quebrar linha ou dê rolagem ao bloco.'],
+['contraste-baixo (aviso)','Texto claro demais para o fundo.','Use --ink ou --muted sobre fundo claro.'],
+['cor-fora-do-ds','Cor escrita à mão que não existe na paleta.','Troque pelo token de mesma função: texto, borda, fundo ou ação.'],
+['fonte-fora-da-escala','Tamanho de fonte que o Design System não usa.','Página 20, card 15, texto 13, rótulo 12, legenda 11.'],
+['raio-fora-da-escala','Canto arredondado fora do padrão.','Card 14, tabela, campo e botão 10, selo 999.'],
+['classe-inventada','A classe não existe nem no Design System nem no app.','Remova ou use a do catálogo.'],
+['select-nativo','Usou o seletor do navegador.','Use o seletor em React. Enquanto ele não existir, crie um só, em components/ui.'],
+['bolinha-separadora','Informações separadas por um ponto no meio.','Use vírgula, quebra de linha ou colunas.'],
+['largura-fixa (aviso)','Largura acima de 390 px no código.','Troque por max-width. Pode ficar se só aparece no desktop.'],
+['rolagem-horizontal','A página rola para o lado. A mensagem diz qual elemento causa.','Faça a tabela rolar dentro do card ou vire lista no celular.']
+].map(([a,b,c])=>`<tr><td><code>${a}</code></td><td>${b}</td><td>${c}</td></tr>`).join('');
+
+// migração
+const B=[["NF-e",315],["Conciliação",307],["Planejamento",257],["Históricos",192],["Inventário",192],["Indicadores",154],["Produtos",148],["Planogramas",146],["Vendas",131],["Componentes",120]];
+$('bars').innerHTML=B.map(([n,v])=>`<div><span>${n}</span><span><i style="width:${v/3.15}%"></i></span><b>${v}</b></div>`).join('');
+
+$('chk').innerHTML=['Nenhum erro nas linhas novas','Nenhum arquivo piorou na linha de base','Tela testada em 1440 e em 390 px','Modais e menus abertos e conferidos no celular','Mesmos campos, números e ações da tela atual','Comparada com o print ou o Figma, bloco por bloco','Listas vazia, carregando e com erro conferidas','Todo gráfico responde ao mouse','Nada alterado além do pedido','Diferenças para o Design System decididas com a designer'].map((x,i)=>`<li><label for="c${i}"><input type="checkbox" id="c${i}">${x}</label></li>`).join('');
+
+document.addEventListener('click',async e=>{const b=e.target.closest('.cp');if(!b)return;const p=b.parentElement.querySelector('pre');
+ try{await navigator.clipboard.writeText(p.textContent);b.textContent='Copiado'}catch{const r=document.createRange();r.selectNodeContents(p);getSelection().removeAllRanges();getSelection().addRange(r);b.textContent='Selecionado'}
+ setTimeout(()=>b.textContent='Copiar',1600)});
+
+// mantém o que foi preenchido quando a página é atualizada
+const ids=['onde','serve','dados','acoes','fixo','ref'],hot=window.claude?.hot;
+hot?.snapshot(()=>({t:document.querySelector('[name=tipo]:checked').id,f:ids.map(i=>$(i).value),c:[...document.querySelectorAll('#chk input')].map(x=>x.checked)}));
+const back=d=>{if(!d?.f)return;$(d.t)&&($(d.t).checked=true);ids.forEach((i,n)=>$(i).value=d.f[n]??$(i).value);d.c?.forEach((v,n)=>$('c'+n)&&($('c'+n).checked=v));build()};
+hot?.ready?hot.ready(back):back(hot?.data);
+}
+</script>
+</body>
+</html>
